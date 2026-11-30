@@ -31,30 +31,41 @@ network.**
 The core of the lab is a deliberate split between two networks, achieved by
 giving the attacker VM **two** network adapters:
 
-```
-                 Internet
-                    │
-            ┌───────────────┐
-            │   NAT  (NIC1)  │  ← attacker only: updates, tooling
-            └───────┬───────┘
-                attacker VM
-            ┌───────┴───────┐
-            │ labnet (NIC2) │  ← internal-only, no route out
-            └───────┬───────┘
-                    │
-              target VM(s)
-         (labnet is their ONLY network)
+```mermaid
+flowchart TB
+    internet([Internet])
+
+    subgraph host["Host workstation (Windows 11 + VirtualBox)"]
+        subgraph attacker["Attacker VM — Kali Linux"]
+            nic1["NIC 1: NAT<br/>internet access"]
+            nic2["NIC 2: labnet<br/>10.10.10.x"]
+        end
+
+        subgraph labnet["labnet — internal-only network (10.10.10.0/24)"]
+            target["Target VM<br/>intentionally vulnerable<br/>labnet ONLY"]
+        end
+    end
+
+    internet <--> nic1
+    nic2 <--> target
+
+    classDef net fill:#1f2d3d,stroke:#4a90d9,color:#fff;
+    classDef vm fill:#22313f,stroke:#7fb069,color:#fff;
+    classDef danger fill:#3d1f1f,stroke:#d94a4a,color:#fff;
+    class internet net;
+    class target danger;
+    class attacker,target vm;
 ```
 
-- **The attacker VM has two interfaces.** One is a NAT interface for internet
-  access (updates, installing tools). The other joins `labnet`.
-- **Target VMs have exactly one interface:** `labnet`. They have no NAT, no
-  host-only adapter, and no bridged adapter — so they have no path to the
-  internet or the host.
-- **`labnet` is an internal network** (`10.10.10.0/24`). Addressing is handled
-  by a DHCP service scoped to that segment, with the low range reserved for
-  static assignments and a separate pool for dynamic ones, so hand-assigned and
-  automatic addresses never collide.
+**Isolation summary**
+
+- The attacker VM is the only machine with internet access, through NIC 1 (NAT).
+- The target VM has a single interface on `labnet` and no other adapter, so it has
+  no route to the internet or the host.
+- The attacker VM is dual-homed, so IP forwarding is disabled (IPv4 and IPv6) and
+  the `labnet` interface is barred from becoming a default route. Together these
+  stop the attacker VM from bridging the two networks.
+
 
 ### Why not bridged or host-only for targets?
 
