@@ -1,0 +1,29 @@
+# OS / editor cruft
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+*~
+
+# Secrets and credentials — never commit these
+*.key
+*.pem
+*.pfx
+*.env
+.env
+secrets*
+credentials*
+*token*
+*password*
+
+# VM artifacts — these are huge and/or sensitive, never belongs in a portfolio repo
+*.vdi
+*.vmdk
+*.ova
+*.vbox
+*.iso
+
+# Raw captures and scan output (may contain real data) — add writeups, not raw dumps
+*.pcap
+*.pcapng
+scans/raw/
