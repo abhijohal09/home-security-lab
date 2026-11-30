@@ -1,7 +1,7 @@
 # Lab Design
 
 This document describes the architecture of the home security lab: what it is
-made of, how the network is segmented, and — most importantly — *why* it is
+made of, how the network is segmented, and most importantly, *why* it is
 built this way. The guiding requirement is simple: **a deliberately vulnerable
 machine must never be able to reach the internet, the host, or any real
 network.**
